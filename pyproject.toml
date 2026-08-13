@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ww3gym"
+version = "26.8.12"
+description = "Governed synthetic capability-planning gym with BRCE-style receipts and replay"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+ww3gym = "ww3gym.runtime:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
