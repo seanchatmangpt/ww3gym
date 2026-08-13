@@ -9,3 +9,6 @@ ww3gym-planning-pack = { path = "ggen/ww3gym-planning-pack" }
 
 [templates]
 dir = "ggen/ww3gym-planning-pack/templates"
+
+[gates]
+dir = "ggen/ww3gym-planning-pack/gates"
