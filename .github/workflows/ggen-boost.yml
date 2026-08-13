@@ -27,16 +27,29 @@ jobs:
         # NOTE: unlike fdegym's fortune5 pack, ww3gym's ggen.toml manifest lives at the
         # repo root (not inside ggen/ww3gym-planning-pack), so the sync command runs
         # from the repo root rather than a working-directory override on this step.
-        # As of this workflow's authoring commit, a real local run of the pinned-version
-        # equivalent (26.8.8) against this repo's ggen.toml fails at config validation
-        # (FM-CONFIG-002: unknown field `gates`) before any generation happens, so there
-        # is no generated/ directory in this repo yet to diff for idempotency. This step
-        # is left in place, matching fdegym's proven structure, so it starts exercising
-        # real idempotency the moment the manifest/pack is fixed to sync successfully;
-        # until then it is expected to fail here exactly as it failed locally.
+        #
+        # Root cause found and fixed in this same commit (verified locally with the
+        # 26.8.8 binary against this exact ggen.toml/pack):
+        #   1. Root ggen.toml had a stray top-level [gates] table
+        #      (FM-CONFIG-002: unknown field `gates`) — gates live inside the pack's
+        #      own gates/ directory (ggen/ww3gym-planning-pack/gates/010_safe_scope.rq),
+        #      not as a top-level manifest table. Removed [gates].
+        #   2. Root ggen.toml's [templates].dir pointed at the pack's own templates dir
+        #      (ggen/ww3gym-planning-pack/templates), which the pack mechanism already
+        #      auto-discovers — declaring it again at the top level caused ggen to
+        #      render the one template twice into the same output path
+        #      (FM-WRITE-008: 2 rendered templates resolve to the same admitted output
+        #      src/ww3gym/generated_catalog.py). Fixed by pointing [templates].dir at a
+        #      separate, empty top-level templates/ directory, matching the convention
+        #      already used in gymact's own ggen.toml (top-level templates/ is distinct
+        #      from any pack's own templates/).
+        #
+        # With both fixed, `ggen sync run` exits 0 and writes exactly one file:
+        # src/ww3gym/generated_catalog.py (not a generated/ directory), so this step
+        # diffs that file across two runs rather than a directory.
         run: |
           "$GGEN_BIN" --version
           timeout 5s "$GGEN_BIN" sync run
-          cp -r generated /tmp/generated.first
+          cp src/ww3gym/generated_catalog.py /tmp/generated_catalog.first
           timeout 5s "$GGEN_BIN" sync run
-          diff -r /tmp/generated.first generated
+          diff /tmp/generated_catalog.first src/ww3gym/generated_catalog.py

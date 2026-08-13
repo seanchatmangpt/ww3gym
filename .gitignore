@@ -1,0 +1,4 @@
+
+# ggen local sync artifacts (keys, receipts) - not repo state
+.ggen-v2/
+.ggen/keys/
