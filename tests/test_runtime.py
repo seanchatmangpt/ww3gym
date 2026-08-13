@@ -5,7 +5,15 @@ import unittest
 from dataclasses import replace
 from pathlib import Path
 
-from ww3gym.runtime import ActionKind, AuthorityGrant, PlanningDomain, PlanningGym, PlanningIntent, Standing
+from ww3gym.runtime import (
+    ActionKind,
+    AuthorityGrant,
+    PlannerRole,
+    PlanningDomain,
+    PlanningGym,
+    PlanningIntent,
+    Standing,
+)
 
 
 class PlanningGymTests(unittest.TestCase):
@@ -93,6 +101,8 @@ class PlanningGymTests(unittest.TestCase):
         self.assertNotIn("armaments", catalog["domains"])
         self.assertNotIn("nuclear_deterrence", catalog["domains"])
         self.assertEqual(catalog["gymact_bridge"]["operation"], "act")
+        self.assertEqual(catalog["autofde_bridge"]["entry_point_group"], "autofde_lab.solvers")
+        self.assertEqual(catalog["autofde_bridge"]["consequence"], "SELECT_CONSTRUCT_ONLY")
 
     def test_verify_expected_subset(self) -> None:
         intent = self.intent(ActionKind.PROPOSE_REQUIREMENT, {"requirement_id": "R1", "description": "redundancy", "priority": "high"})
@@ -100,6 +110,43 @@ class PlanningGymTests(unittest.TestCase):
         result = self.gym.verify({"requirements": {"R1": {"priority": "high"}}})
         self.assertTrue(result["passed"])
         self.assertEqual(result["standing"], Standing.ALIVE.value)
+
+    def test_dfcm_portfolio_preserves_cross_product_without_do_authority(self) -> None:
+        portfolio = PlanningGym.manufacture_planner_portfolio(
+            ["Astar=autofde_lab.hub.solver.astar:Astar", "MCTS=autofde_lab.hub.solver.mcts:MCTS"],
+            roles=[PlannerRole.CAPABILITY_PLANNER, PlannerRole.RESILIENCE_FALSIFIER],
+            domains=[PlanningDomain.LOGISTICS, PlanningDomain.CYBER_DEFENCE],
+        )
+        self.assertEqual(portfolio.standing, Standing.ALIVE)
+        self.assertEqual(len(portfolio.candidates), 8)
+        self.assertEqual(len({candidate.candidate_id for candidate in portfolio.candidates}), 8)
+        self.assertTrue(all(candidate.authority_ref is None for candidate in portfolio.candidates))
+        self.assertIn("planner", portfolio.dimensions)
+        self.assertIn("verification_policy", portfolio.dimensions)
+
+    def test_dfcm_portfolio_refuses_instead_of_truncating(self) -> None:
+        portfolio = PlanningGym.manufacture_planner_portfolio(
+            ["Astar", "MCTS"],
+            roles=[PlannerRole.CAPABILITY_PLANNER, PlannerRole.RESILIENCE_FALSIFIER],
+            domains=[PlanningDomain.LOGISTICS, PlanningDomain.CYBER_DEFENCE],
+            max_candidates=7,
+        )
+        self.assertEqual(portfolio.standing, Standing.REFUSED)
+        self.assertEqual(portfolio.candidates, ())
+        self.assertEqual(portfolio.reason, "REFUSED:CANDIDATE_BUDGET_EXCEEDED:8>7")
+
+    def test_receipts_project_to_wasm4pm_compatible_ocel_shape(self) -> None:
+        intent = self.intent(
+            ActionKind.REVIEW_READINESS,
+            {"review_id": "REV-OCEL", "score": 0.75, "findings": ["exercise-gap"]},
+        )
+        receipt = self.gym.execute(intent, self.grant)
+        payload = self.gym.to_ocel_payload()
+        self.assertEqual(payload["events"][0]["id"], receipt.receipt_id)
+        self.assertEqual(payload["events"][0]["relationships"][0]["qualifier"], "plan-run")
+        self.assertEqual(payload["objects"][0]["type"], "PlanRun")
+        self.assertEqual(payload["eventTypes"], [])
+        self.assertEqual(payload["objectTypes"], [])
 
 
 if __name__ == "__main__":

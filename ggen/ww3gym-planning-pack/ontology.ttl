@@ -81,3 +81,34 @@ w3:CatalogCapabilityShape a sh:NodeShape ;
   sh:property [ sh:path dct:identifier ; sh:minCount 1 ; sh:maxCount 1 ] ;
   sh:property [ sh:path dct:type ; sh:minCount 1 ; sh:maxCount 1 ] ;
   sh:property [ sh:path dct:conformsTo ; sh:hasValue w3:policy-safe-scope ] .
+
+# Chatman ecosystem composition anchors. These are provenance/alignment facts,
+# not executable dependencies and not grants of authority.
+w3:ecosystem-gymact a dct:BibliographicResource ;
+  dct:title "GymAct semantic actuation boundary" ;
+  dct:identifier "https://github.com/seanchatmangpt/gymact" .
+
+w3:ecosystem-autofde a dct:BibliographicResource ;
+  dct:title "AutoFDE Lab planner registry and DfCM exploration surface" ;
+  dct:identifier "https://github.com/seanchatmangpt/autofde-lab" .
+
+w3:ecosystem-wasm4pm a dct:BibliographicResource ;
+  dct:title "wasm4pm-compatible process-mining receipt projection" ;
+  dct:identifier "urn:ww3gym:integration:wasm4pm-compatible-ocel" .
+
+w3:scheme-planner-role a skos:ConceptScheme ; dct:title "ww3gym non-actuating planner roles" .
+w3:role-capability-planner a skos:Concept ; skos:inScheme w3:scheme-planner-role ; skos:notation "capability_planner" ; skos:prefLabel "Capability planner" .
+w3:role-coalition-coordinator a skos:Concept ; skos:inScheme w3:scheme-planner-role ; skos:notation "coalition_coordinator" ; skos:prefLabel "Coalition coordinator" .
+w3:role-resilience-falsifier a skos:Concept ; skos:inScheme w3:scheme-planner-role ; skos:notation "resilience_falsifier" ; skos:prefLabel "Resilience falsifier" .
+w3:role-readiness-reviewer a skos:Concept ; skos:inScheme w3:scheme-planner-role ; skos:notation "readiness_reviewer" ; skos:prefLabel "Readiness reviewer" .
+
+w3:scheme-dfcm-dimension a skos:ConceptScheme ; dct:title "AutoFDE-aligned DfCM decision dimensions" .
+w3:dfcm-model a skos:Concept ; skos:inScheme w3:scheme-dfcm-dimension ; skos:notation "model" ; skos:prefLabel "Model" .
+w3:dfcm-planner a skos:Concept ; skos:inScheme w3:scheme-dfcm-dimension ; skos:notation "planner" ; skos:prefLabel "Planner" .
+w3:dfcm-tool-policy a skos:Concept ; skos:inScheme w3:scheme-dfcm-dimension ; skos:notation "tool_policy" ; skos:prefLabel "Tool policy" .
+w3:dfcm-repair-policy a skos:Concept ; skos:inScheme w3:scheme-dfcm-dimension ; skos:notation "repair_policy" ; skos:prefLabel "Repair policy" .
+w3:dfcm-replanning-policy a skos:Concept ; skos:inScheme w3:scheme-dfcm-dimension ; skos:notation "replanning_policy" ; skos:prefLabel "Replanning policy" .
+w3:dfcm-verification-policy a skos:Concept ; skos:inScheme w3:scheme-dfcm-dimension ; skos:notation "verification_policy" ; skos:prefLabel "Verification policy" .
+w3:dfcm-projection-policy a skos:Concept ; skos:inScheme w3:scheme-dfcm-dimension ; skos:notation "projection_policy" ; skos:prefLabel "Projection policy" .
+w3:dfcm-memory-policy a skos:Concept ; skos:inScheme w3:scheme-dfcm-dimension ; skos:notation "memory_policy" ; skos:prefLabel "Memory policy" .
+w3:dfcm-budget a skos:Concept ; skos:inScheme w3:scheme-dfcm-dimension ; skos:notation "budget" ; skos:prefLabel "Budget" .

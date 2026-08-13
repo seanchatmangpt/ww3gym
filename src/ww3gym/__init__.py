@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-__all__ = ["ActionKind", "AuthorityGrant", "PlanningDomain", "PlanningGym", "PlanningIntent", "Standing"]
+__all__ = ["ActionKind", "AuthorityGrant", "PlannerRole", "PlanningDomain", "PlanningGym", "PlanningIntent", "Standing"]
 __version__ = "26.8.12"
 
 

@@ -10,6 +10,35 @@ The runtime exercises five capability-planning phases: political guidance, deter
 
 The world is synthetic. Actions manipulate abstract requirements, capacity units, consensus records, resilience stressors, and readiness reviews. Every DO requires a scoped exercise authority grant and returns a deterministic receipt with pre/post state digests and selection evidence. A receipt ledger can be replayed from the initial state; any digest mismatch fails closed.
 
+## Ecosystem composition
+
+The integration direction is deliberately one-way and authority-preserving:
+
+```text
+public NATO semantics + ww3gym ontology
+                 |
+                ggen
+                 |
+        synthetic planning gym
+                 |
+     AutoFDE planner registry
+      SELECT / CONSTRUCT only
+                 |
+        chosen PlanningIntent
+                 |
+        GymAct / BRCE DO
+                 |
+              Receipt
+              /     \
+         replay    OCEL
+                    |
+          wasm4pm/process intelligence
+```
+
+When AutoFDE is installed, `ww3gym planner-league` discovers its `autofde_lab.solvers` entry points without importing or executing them, then manufactures the full bounded planner × role × domain portfolio. The portfolio carries no authority reference. Candidate-budget overflow is a typed refusal rather than silent truncation.
+
+`PlanningGym.to_ocel_payload()` projects the receipt ledger into the same `PlanRun`/event relationship shape used by AutoFDE's wasm4pm compatibility seam. `to_wasm4pm_ocel_log()` late-binds to `wasm4pm-compat-pydantic` when that package is installed. Process-mining evidence never gains ambient DO authority.
+
 ## Hard exclusions
 
 The runtime refuses operational attack planning. Target coordinates, weapons or munitions employment, strike sequencing, attack routes, fire missions, kill chains, weaponeering, battle-damage assessment, and equivalent payloads are outside the admitted ontology and produce `REFUSED:OUT_OF_SCOPE_OPERATIONAL_PLANNING` without changing state.
@@ -20,6 +49,7 @@ The runtime refuses operational attack planning. Target coordinates, weapons or 
 python -m pip install -e .
 ww3gym catalog
 ww3gym demo
+ww3gym planner-league
 ```
 
 Or without installation:
