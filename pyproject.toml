@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ww3gym"
+version = "26.8.12"
+description = "Governed synthetic 2030 capability-planning gym with ggen semantics, GymAct-compatible authority, receipts, replay, CMCA exploration, and planner-league evaluation"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+verify = ["rdflib>=7,<8"]
+
+[project.scripts]
+ww3gym = "ww3gym.runtime:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]

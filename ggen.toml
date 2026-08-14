@@ -1,0 +1,11 @@
+[project]
+name = "ww3gym-planning"
+
+[ontology]
+source = "ggen/ww3gym-planning-pack/ontology.ttl"
+
+[packs]
+ww3gym-planning-pack = { path = "ggen/ww3gym-planning-pack" }
+
+[templates]
+dir = "templates"

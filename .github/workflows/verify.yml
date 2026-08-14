@@ -1,0 +1,44 @@
+name: verify
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.13"]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Assert exact subject identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install verifier capsule
+        run: python -m pip install -e '.[verify]'
+      - name: Unit, graph and safety-gate tests
+        env:
+          PYTHONWARNINGS: ignore::DeprecationWarning
+        run: PYTHONPATH=src python -m unittest discover -s tests -v
+      - name: Compile
+        run: python -m compileall -q src
+      - name: Deterministic 2030 demo
+        run: ww3gym demo
+      - name: Catalog and profile surfaces
+        run: |
+          ww3gym catalog >/tmp/ww3gym-catalog.json
+          ww3gym profile-2030 --compact >/tmp/ww3gym-profile-2030.json
